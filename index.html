@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | SMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f9fafb;
+            --card-bg: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container { width: 100%; max-width: 500px; }
+
+        .card {
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+        label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; }
+
+        input { 
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+        }
+
+        button { 
+            width: 100%;
+            padding: 12px;
+            cursor: pointer;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        button:hover { background-color: var(--primary-hover); }
+
+        ul { padding: 0; margin: 0; }
+
+        li { 
+            background: var(--card-bg);
+            margin-bottom: 12px;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            list-style: none;
+        }
+
+        li strong { display: block; font-size: 1rem; }
+        li span { color: var(--primary-color); font-weight: 500; font-size: 0.875rem; }
+        li small { display: block; color: var(--text-muted); margin-top: 4px; }
+        .empty-msg { text-align: center; color: var(--text-muted); padding: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="card">
+            <h2><span>📝</span> Add New Student</h2>
+            
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="e.g. Sunil J">
+            
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="e.g. sunil@example.com">
+            
+            <label for="course">Course Name</label>
+            <input type="text" id="course" placeholder="e.g. Fullstack">
+            
+            <button onclick="addStudent()">Register Student</button>
+        </div>
+
+        <h2><span>🎓</span> Enrolled Students</h2>
+        <ul id="list"></ul>
+    </div>
+
+    <script>
+        // 1. Fetch Students
+        async function fetchStudents() {
+            try {
+                const res = await fetch('/api/students');
+                const data = await res.json();
+                const list = document.getElementById('list');
+                
+                if (!data || data.length === 0) {
+                    list.innerHTML = "<div class='empty-msg'>No students registered yet.</div>";
+                } else {
+                    list.innerHTML = data.map(s => `
+                        <li>
+                            <strong>${s.name}</strong>
+                            <span>${s.course}</span>
+                            <small>${s.email}</small>
+                        </li>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error("Fetch error:", err);
+            }
+        }
+
+        // 2. Add Student
+        async function addStudent() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const course = document.getElementById('course').value;
+
+            if(!name || !email || !course) {
+                alert("Please fill in all fields.");
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/students', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ name, email, course })
+                });
+
+                if(response.ok) {
+                    alert("Success: Student saved to MySQL!");
+                    document.getElementById('name').value = '';
+                    document.getElementById('email').value = '';
+                    document.getElementById('course').value = '';
+                    fetchStudents(); 
+                } else {
+                    alert("Server Error. Make sure node server.js is running.");
+                }
+            } catch (err) {
+                console.error("Error adding student:", err);
+            }
+        }
+
+        window.onload = fetchStudents;
+    </script>
+</body>
+</html>
